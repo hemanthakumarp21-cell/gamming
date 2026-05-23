@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Magic Adventure Kids Game</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Comic Sans MS', cursive;
+}
+
+body{
+    overflow:hidden;
+    background:linear-gradient(180deg,#87ceeb,#6dd5ff,#9b5cff);
+}
+
+#game{
+    width:100vw;
+    height:100vh;
+    position:relative;
+    overflow:hidden;
+}
+
+/* SKY */
+.sky{
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:
+    linear-gradient(to bottom,#87ceeb,#87e7ff,#b46dff);
+}
+
+/* STARS */
+.star{
+    position:absolute;
+    width:4px;
+    height:4px;
+    background:white;
+    border-radius:50%;
+    animation: twinkle 2s infinite alternate;
+}
+
+@keyframes twinkle{
+    from{opacity:0.3;}
+    to{opacity:1;}
+}
+
+/* CLOUDS */
+.cloud{
+    position:absolute;
+    width:140px;
+    height:60px;
+    background:white;
+    border-radius:50px;
+    opacity:0.9;
+    animation: moveCloud 25s linear infinite;
+    box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+.cloud::before,
+.cloud::after{
+    content:'';
+    position:absolute;
+    background:white;
+    border-radius:50%;
+}
+
+.cloud::before{
+    width:70px;
+    height:70px;
+    top:-30px;
+    left:20px;
+}
+
+.cloud::after{
+    width:90px;
+    height:90px;
+    top:-40px;
+    right:15px;
+}
+
+@keyframes moveCloud{
+    from{transform:translateX(-200px);}
+    to{transform:translateX(120vw);}
+}
+
+/* GROUND */
+.ground{
+    position:absolute;
+    bottom:0;
+    width:100%;
+    height:140px;
+    background:linear-gradient(to bottom, #2ecc71, #27ae60, #229954);
+    box-shadow:inset 0 5px 15px rgba(0,0,0,0.2), 0 -5px 15px rgba(0,0,0,0.1);
+}
+
+/* PLAYER */
+.player{
+    position:absolute;
+    width:75px;
+    height:75px;
+    bottom:140px;
+    left:100px;
+    background:linear-gradient(135deg, #ffde59, #ffed4e);
+    border-radius:50%;
+    border:5px solid white;
+    box-shadow:0 0 30px #fff, 0 0 50px #ffde59;
+    transition:0.1s;
+}
+
+.player::before{
+    content:'😊';
+    position:absolute;
+    font-size:38px;
+    left:15px;
+    top:12px;
+}
+
+.player.hit{
+    animation: shake 0.3s;
+}
+
+.player.powered{
+    animation: pulse 0.5s;
+}
+
+/* TREASURE */
+.treasure{
+    position:absolute;
+    width:60px;
+    height:60px;
+    background:linear-gradient(135deg, gold, #ffed4e);
+    border-radius:12px;
+    border:4px solid #ff9100;
+    box-shadow:0 0 20px gold;
+    animation: float 2s infinite ease-in-out, glow 2s infinite;
+}
+
+.treasure::before{
+    content:'💎';
+    position:absolute;
+    font-size:32px;
+    left:12px;
+    top:10px;
+}
+
+.treasure.collected{
+    animation: collected 0.6s ease-out forwards !important;
+}
+
+@keyframes float{
+    0%{transform:translateY(0) rotate(0deg);}
+    50%{transform:translateY(-15px) rotate(5deg);}
+    100%{transform:translateY(0) rotate(0deg);}
+}
+
+@keyframes spin{
+    from{transform:rotate(0deg);}
+    to{transform:rotate(360deg);}
+}
+
+@keyframes glow{
+    0%{box-shadow:0 0 15px gold;}
+    50%{box-shadow:0 0 30px gold, 0 0 40px orange;}
+    100%{box-shadow:0 0 15px gold;}
+}
+
+@keyframes collected{
+    0%{transform:scale(1);}
+    50%{transform:scale(1.3) rotate(10deg);}
+    100%{transform:scale(0) translateY(-50px);}
+}
+
+@keyframes shake{
+    0%{transform:translateX(0);}
+    25%{transform:translateX(-5px);}
+    75%{transform:translateX(5px);}
+    100%{transform:translateX(0);}
+}
+
+/* ENEMY */
+.enemy{
+    position:absolute;
+    width:65px;
+    height:65px;
+    background:linear-gradient(135deg, #ff4d6d, #ff6b7a);
+    border-radius:50%;
+    border:4px solid #ff0051;
+    box-shadow:0 0 15px #ff4d6d;
+    animation: bounce 0.8s infinite, spin 3s linear infinite;
+}
+
+.enemy::before{
+    content:'👾';
+    position:absolute;
+    font-size:32px;
+    left:14px;
+    top:12px;
+}
+
+@keyframes bounce{
+    0%{transform:translateY(0) spin(0deg);}
+    50%{transform:translateY(-10px) spin(180deg);}
+    100%{transform:translateY(0) spin(360deg);}
+}
+
+/* POWER */
+.power{
+    position:absolute;
+    width:55px;
+    height:55px;
+    background:linear-gradient(135deg, #00ffe0, #0099ff);
+    border-radius:50%;
+    border:4px solid #00ffff;
+    box-shadow:0 0 20px cyan, 0 0 40px #0099ff;
+    animation:pulse 0.8s infinite, float 3s infinite;
+}
+
+.power::before{
+    content:'⚡';
+    position:absolute;
+    font-size:30px;
+    left:12px;
+    top:8px;
+}
+
+@keyframes pulse{
+    0%{transform:scale(1) rotate(0deg);}
+    50%{transform:scale(1.25) rotate(10deg);}
+    100%{transform:scale(1) rotate(0deg);}
+}
+
+/* SCORE */
+.scoreBoard{
+    position:absolute;
+    top:25px;
+    left:25px;
+    background:linear-gradient(135deg, rgba(255,255,255,0.35), rgba(255,255,255,0.15));
+    padding:20px 35px;
+    border-radius:25px;
+    color:white;
+    font-size:28px;
+    font-weight:bold;
+    backdrop-filter: blur(10px);
+    border:3px solid rgba(255,255,255,0.6);
+    box-shadow:0 0 20px rgba(255,255,255,0.5), inset 0 0 20px rgba(255,255,255,0.2);
+}
+
+.scoreBoard span{
+    font-size:32px;
+    color:#ffed4e;
+    font-weight:bold;
+}
+
+/* TITLE */
+.title{
+    position:absolute;
+    top:30px;
+    width:100%;
+    text-align:center;
+    font-size:50px;
+    color:white;
+    text-shadow:0 0 15px #fff, 0 0 25px rgba(255,200,0,0.8);
+    font-weight:bold;
+    animation: float 4s infinite ease-in-out;
+    letter-spacing:2px;
+}
+
+/* MESSAGE */
+.message{
+    position:absolute;
+    top:100px;
+    width:100%;
+    text-align:center;
+    font-size:26px;
+    color:#fff8a6;
+    text-shadow:0 0 15px black, 0 0 5px rgba(0,0,0,0.7);
+    font-weight:bold;
+    letter-spacing:1px;
+}
+
+/* MOBILE BUTTONS */
+.controls{
+    position:absolute;
+    bottom:25px;
+    width:100%;
+    display:flex;
+    justify-content:center;
+    gap:30px;
+}
+
+.btn{
+    width:90px;
+    height:90px;
+    border:none;
+    border-radius:50%;
+    font-size:40px;
+    background:linear-gradient(135deg, rgba(255,255,255,0.5), rgba(255,255,255,0.3));
+    color:white;
+    backdrop-filter: blur(15px);
+    box-shadow:0 0 20px rgba(255,255,255,0.6), inset 0 0 20px rgba(255,255,255,0.3);
+    border:3px solid rgba(255,255,255,0.7);
+    cursor:pointer;
+    transition:all 0.3s ease;
+}
+
+.btn:hover{
+    transform:scale(1.1);
+    box-shadow:0 0 30px rgba(255,255,255,0.8), inset 0 0 20px rgba(255,255,255,0.4);
+}
+
+.btn:active{
+    transform:scale(0.85);
+    box-shadow:0 0 10px rgba(255,255,255,0.4), inset 0 0 10px rgba(0,0,0,0.2);
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+    <div class="sky"></div>
+    <div class="ground"></div>
+
+    <div class="title">🌟 Hemanth Creation 🌟</div>
+    <div class="message">Collect treasures • Avoid funny monsters • Get power-ups!</div>
+
+    <div class="scoreBoard">
+        Score: <span id="score">0</span>
+    </div>
+
+    <div class="player" id="player"></div>
+
+    <div class="controls">
+        <button class="btn" id="leftBtn">⬅️</button>
+        <button class="btn" id="jumpBtn">🚀</button>
+        <button class="btn" id="rightBtn">➡️</button>
+    </div>
+
+</div>
+
+<script>
+const game = document.getElementById('game');
+const player = document.getElementById('player');
+const scoreText = document.getElementById('score');
+
+let playerX = 100;
+let playerY = 140;
+let velocityY = 0;
+let gravity = 0.8;
+let jumping = false;
+let score = 0;
+
+function updatePlayer(){
+    player.style.left = playerX + 'px';
+    player.style.bottom = playerY + 'px';
+}
+
+/* KEYBOARD CONTROLS */
+document.addEventListener('keydown', (e)=>{
+
+    if(e.key === 'ArrowRight'){
+        playerX += 25;
+    }
+
+    if(e.key === 'ArrowLeft'){
+        playerX -= 25;
+    }
+
+    if(e.key === ' ' || e.key === 'ArrowUp'){
+        jump();
+    }
+
+    updatePlayer();
+});
+
+/* MOBILE BUTTONS */
+document.getElementById('leftBtn').onclick = ()=>{
+    playerX -= 25;
+    updatePlayer();
+};
+
+document.getElementById('rightBtn').onclick = ()=>{
+    playerX += 25;
+    updatePlayer();
+};
+
+document.getElementById('jumpBtn').onclick = ()=>{
+    jump();
+};
+
+function jump(){
+    if(!jumping){
+        velocityY = 16;
+        jumping = true;
+    }
+}
+
+/* GAME LOOP */
+function animate(){
+
+    velocityY -= gravity;
+    playerY += velocityY;
+
+    if(playerY <= 140){
+        playerY = 140;
+        jumping = false;
+    }
+
+    updatePlayer();
+
+    checkCollision();
+
+    requestAnimationFrame(animate);
+}
+
+animate();
+
+/* CREATE STARS */
+for(let i=0;i<80;i++){
+    let star = document.createElement('div');
+    star.classList.add('star');
+
+    star.style.left = Math.random()*window.innerWidth + 'px';
+    star.style.top = Math.random()*window.innerHeight + 'px';
+
+    star.style.animationDuration = (Math.random()*2+1)+'s';
+
+    game.appendChild(star);
+}
+
+/* CREATE CLOUDS */
+for(let i=0;i<5;i++){
+    let cloud = document.createElement('div');
+    cloud.classList.add('cloud');
+
+    cloud.style.top = (Math.random()*200)+'px';
+    cloud.style.animationDuration = (20 + Math.random()*20)+'s';
+
+    game.appendChild(cloud);
+}
+
+/* SPAWN TREASURES */
+function spawnTreasure(){
+
+    let t = document.createElement('div');
+    t.classList.add('treasure');
+
+    t.style.left = Math.random()*(window.innerWidth-100)+'px';
+    t.style.bottom = (160 + Math.random()*250)+'px';
+
+    game.appendChild(t);
+
+    setTimeout(()=>{
+        t.remove();
+    },8000);
+}
+
+setInterval(spawnTreasure,2000);
+
+/* SPAWN ENEMIES */
+function spawnEnemy(){
+
+    let enemy = document.createElement('div');
+    enemy.classList.add('enemy');
+
+    enemy.style.left = Math.random()*(window.innerWidth-100)+'px';
+    enemy.style.bottom = '140px';
+
+    game.appendChild(enemy);
+
+    setTimeout(()=>{
+        enemy.remove();
+    },9000);
+}
+
+setInterval(spawnEnemy,3500);
+
+/* SPAWN POWERUPS */
+function spawnPower(){
+
+    let p = document.createElement('div');
+    p.classList.add('power');
+
+    p.style.left = Math.random()*(window.innerWidth-100)+'px';
+    p.style.bottom = (180 + Math.random()*200)+'px';
+
+    game.appendChild(p);
+
+    setTimeout(()=>{
+        p.remove();
+    },8000);
+}
+
+setInterval(spawnPower,5000);
+
+/* COLLISION */
+function checkCollision(){
+
+    const playerRect = player.getBoundingClientRect();
+
+    document.querySelectorAll('.treasure').forEach(item=>{
+
+        const rect = item.getBoundingClientRect();
+
+        if(isColliding(playerRect, rect)){
+            item.classList.add('collected');
+            setTimeout(()=>{
+                item.remove();
+            },600);
+            score += 10;
+            scoreText.innerText = score;
+            playCollectSound();
+        }
+    });
+
+    document.querySelectorAll('.enemy').forEach(item=>{
+
+        const rect = item.getBoundingClientRect();
+
+        if(isColliding(playerRect, rect)){
+            score = Math.max(0, score - 5);
+            scoreText.innerText = score;
+
+            player.classList.add('hit');
+            setTimeout(()=>{
+                player.classList.remove('hit');
+            },300);
+
+            player.style.boxShadow = '0 0 30px red';
+            setTimeout(()=>{
+                player.style.boxShadow = '0 0 30px #fff, 0 0 50px #ffde59';
+            },200);
+            
+            playHitSound();
+        }
+    });
+
+    document.querySelectorAll('.power').forEach(item=>{
+
+        const rect = item.getBoundingClientRect();
+
+        if(isColliding(playerRect, rect)){
+            item.remove();
+
+            score += 25;
+            scoreText.innerText = score;
+
+            player.classList.add('powered');
+            setTimeout(()=>{
+                player.classList.remove('powered');
+            },500);
+
+            player.style.boxShadow = '0 0 50px cyan, 0 0 100px #0099ff';
+
+            setTimeout(()=>{
+                player.style.boxShadow = '0 0 30px #fff, 0 0 50px #ffde59';
+            },2000);
+            
+            playPowerSound();
+        }
+    });
+}
+
+function isColliding(a,b){
+    return !(
+        a.top > b.bottom ||
+        a.bottom < b.top ||
+        a.right < b.left ||
+        a.left > b.right
+    );
+}
+
+/* SOUND EFFECTS */
+function playCollectSound(){
+    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    
+    oscillator.frequency.setValueAtTime(600, audioContext.currentTime);
+    oscillator.frequency.setValueAtTime(900, audioContext.currentTime + 0.1);
+    gain.gain.setValueAtTime(0.1, audioContext.currentTime);
+    gain.gain.setValueAtTime(0, audioContext.currentTime + 0.1);
+    
+    oscillator.start(audioContext.currentTime);
+    oscillator.stop(audioContext.currentTime + 0.1);
+}
+
+function playHitSound(){
+    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    
+    oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+    oscillator.frequency.setValueAtTime(100, audioContext.currentTime + 0.2);
+    gain.gain.setValueAtTime(0.15, audioContext.currentTime);
+    gain.gain.setValueAtTime(0, audioContext.currentTime + 0.2);
+    
+    oscillator.start(audioContext.currentTime);
+    oscillator.stop(audioContext.currentTime + 0.2);
+}
+
+function playPowerSound(){
+    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    
+    oscillator.frequency.setValueAtTime(500, audioContext.currentTime);
+    oscillator.frequency.setValueAtTime(800, audioContext.currentTime + 0.1);
+    oscillator.frequency.setValueAtTime(1000, audioContext.currentTime + 0.2);
+    gain.gain.setValueAtTime(0.1, audioContext.currentTime);
+    gain.gain.setValueAtTime(0, audioContext.currentTime + 0.3);
+    
+    oscillator.start(audioContext.currentTime);
+    oscillator.stop(audioContext.currentTime + 0.3);
+}
+</script>
+
+</body>
+</html>
